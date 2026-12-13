@@ -530,6 +530,14 @@ button, select, label[for], a {
   color: var(--text-muted);
 }
 
+.text-input:-webkit-autofill,
+.text-input:-webkit-autofill:hover,
+.text-input:-webkit-autofill:focus {
+  -webkit-box-shadow: 0 0 0 100px #0a0a0f inset;
+  -webkit-text-fill-color: var(--text-primary);
+  caret-color: var(--text-primary);
+}
+
 .password-wrap {
   position: relative;
   display: flex;

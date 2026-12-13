@@ -174,7 +174,10 @@ export function createAppServer() {
         return;
       }
       const ext = path.extname(fullPath).toLowerCase();
-      res.writeHead(200, { 'Content-Type': MIME[ext] || 'application/octet-stream' });
+      res.writeHead(200, {
+        'Content-Type': MIME[ext] || 'application/octet-stream',
+        'Cache-Control': 'no-store'
+      });
       if (req.method === 'HEAD') {
         res.end();
         return;
