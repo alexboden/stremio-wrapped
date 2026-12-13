@@ -334,11 +334,11 @@ button, select, label[for], a {
 }
 
 .feature-icon-box {
-  width: 32px;
-  height: 32px;
-  border-radius: 9px;
-  background: rgba(245, 196, 81, 0.1);
-  border: 1px solid rgba(245, 196, 81, 0.22);
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: rgba(245, 196, 81, 0.11);
+  border: 1px solid rgba(245, 196, 81, 0.28);
   color: var(--gold);
   display: inline-flex;
   align-items: center;
@@ -346,19 +346,23 @@ button, select, label[for], a {
   flex-shrink: 0;
 }
 
-.feature-item strong {
+.feature-icon-box svg {
   display: block;
-  font-size: 0.85rem;
-  font-weight: 600;
-  color: var(--text-primary);
-  margin-bottom: 2px;
 }
 
-.feature-item span {
+.feature-item strong {
   display: block;
-  font-size: 0.77rem;
-  color: var(--text-muted);
-  line-height: 1.4;
+  font-size: 0.86rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  margin-bottom: 3px;
+}
+
+.feature-item > div > span {
+  display: block;
+  font-size: 0.78rem;
+  color: var(--text-secondary);
+  line-height: 1.45;
 }
 
 /* ==========================================================================
