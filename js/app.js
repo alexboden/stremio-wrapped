@@ -24,6 +24,22 @@
     var generateBtn = document.getElementById('generateBtn');
     var tryDemoBtn = document.getElementById('tryDemoBtn');
 
+    var tabLoginBtn = document.getElementById('tabLoginBtn');
+    var tabJsonBtn = document.getElementById('tabJsonBtn');
+    var tabLoginPanel = document.getElementById('tabLoginPanel');
+    var tabJsonPanel = document.getElementById('tabJsonPanel');
+    var switchToJsonLink = document.getElementById('switchToJsonLink');
+
+    var stremioLoginForm = document.getElementById('stremioLoginForm');
+    var stremioEmail = document.getElementById('stremioEmail');
+    var stremioPassword = document.getElementById('stremioPassword');
+    var togglePasswordBtn = document.getElementById('togglePasswordBtn');
+    var eyeOpenIcon = document.getElementById('eyeOpenIcon');
+    var eyeClosedIcon = document.getElementById('eyeClosedIcon');
+    var stremioLoginBtn = document.getElementById('stremioLoginBtn');
+    var stremioLoginBtnLabel = document.getElementById('stremioLoginBtnLabel');
+    var loginError = document.getElementById('loginError');
+
     var consoleSnippetCode = document.getElementById('consoleSnippetCode');
     var copySnippetBtn = document.getElementById('copySnippetBtn');
 
@@ -263,15 +279,185 @@
       }
     }
 
-    // 1-Click Stremio Web Console Exporter (bypasses Stremio GDPR export bug)
-    var CONSOLE_SNIPPET =
-      '(async()=>{const p=JSON.parse(localStorage.getItem("profile")||"{}");const k=p?.auth?.key;if(!k)return alert("Sign in to web.stremio.com first!");' +
-      'const post=(ep,b)=>fetch("https://api.strem.io/api/"+ep,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({authKey:k,...b})}).then(r=>r.json());' +
-      'const[lib,add]=await Promise.all([post("datastoreGet",{collection:"libraryItem",ids:[],all:true}),post("addonCollectionGet",{update:false})]);' +
-      'const safeAddons=(add?.result?.addons||[]).map(a=>({manifest:a.manifest,flags:a.flags}));' +
-      'const u=p?.auth?.user||{};const out={library:lib?.result||[],addons:{addons:safeAddons,lastModified:add?.result?.lastModified},user:{fullname:u.fullname||"",dateRegistered:u.dateRegistered,premiumPrefs:u.premiumPrefs}};' +
-      'const b=new Blob([JSON.stringify(out)],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="stremio-full-history.json";a.click();' +
-      'console.log("Exported "+out.library.length+" Stremio library items!");})();';
+    // Import Tab Switching
+    function setImportTab(tab) {
+      var isLogin = tab === 'login';
+      tabLoginPanel.hidden = !isLogin;
+      tabJsonPanel.hidden = isLogin;
+      tabLoginBtn.classList.toggle('active', isLogin);
+      tabLoginBtn.setAttribute('aria-selected', String(isLogin));
+      tabJsonBtn.classList.toggle('active', !isLogin);
+      tabJsonBtn.setAttribute('aria-selected', String(!isLogin));
+    }
+
+    tabLoginBtn.addEventListener('click', function () { setImportTab('login'); });
+    tabJsonBtn.addEventListener('click', function () { setImportTab('json'); });
+    switchToJsonLink.addEventListener('click', function () { setImportTab('json'); });
+
+    // Password Show / Hide Toggle
+    togglePasswordBtn.addEventListener('click', function () {
+      var reveal = stremioPassword.type === 'password';
+      stremioPassword.type = reveal ? 'text' : 'password';
+      eyeOpenIcon.hidden = reveal;
+      eyeClosedIcon.hidden = !reveal;
+      togglePasswordBtn.setAttribute('aria-label', reveal ? 'Hide password' : 'Show password');
+    });
+
+    function showLoginError(msg) {
+      loginError.textContent = msg;
+      loginError.hidden = false;
+    }
+
+    function clearLoginError() {
+      loginError.textContent = '';
+      loginError.hidden = true;
+    }
+
+    // Option 1: Direct Browser Sign-In to api.strem.io with Immediate Auto-Logout
+    stremioLoginForm.addEventListener('submit', async function (e) {
+      e.preventDefault();
+      clearLoginError();
+
+      var email = (stremioEmail.value || '').trim();
+      var password = stremioPassword.value || '';
+      if (!email || !password) {
+        showLoginError('Enter both your Stremio email and password.');
+        return;
+      }
+
+      stremioLoginBtn.disabled = true;
+      stremioLoginBtnLabel.textContent = 'Signing in…';
+
+      var postStremio = async function (endpoint, payload) {
+        var res = await fetch('https://api.strem.io/api/' + endpoint, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        if (!res.ok) {
+          throw new Error('Stremio API returned HTTP ' + res.status);
+        }
+        var data = await res.json();
+        if (data && data.error) {
+          throw new Error(data.error.message || 'Stremio authentication failed.');
+        }
+        return data;
+      };
+
+      var tempAuthKey = null;
+      try {
+        var loginResp = await postStremio('login', {
+          type: 'Login',
+          email: email,
+          password: password,
+          facebook: false
+        });
+
+        // Clear password from input immediately once authenticated
+        stremioPassword.value = '';
+        password = '';
+
+        var result = loginResp && loginResp.result;
+        tempAuthKey = result && result.authKey;
+        if (!tempAuthKey) {
+          throw new Error('Could not obtain a session token from Stremio. If you use Apple/Facebook login, use the Export / Paste JSON tab instead.');
+        }
+
+        stremioLoginBtnLabel.textContent = 'Reading library…';
+        var fetched = await Promise.all([
+          postStremio('datastoreGet', {
+            type: 'DatastoreGet',
+            authKey: tempAuthKey,
+            collection: 'libraryItem',
+            ids: [],
+            all: true
+          }),
+          postStremio('addonCollectionGet', {
+            type: 'AddonCollectionGet',
+            authKey: tempAuthKey,
+            update: false
+          }).catch(function () { return null; })
+        ]);
+
+        var libResp = fetched[0];
+        var addonsResp = fetched[1];
+        if (!libResp || !Array.isArray(libResp.result)) {
+          throw new Error('Unexpected response from Stremio datastore.');
+        }
+
+        var rawUser = (result && result.user) || {};
+        var combined = {
+          library: libResp.result,
+          addons: addonsResp && addonsResp.result ? addonsResp.result : { addons: [] },
+          user: {
+            fullname: rawUser.fullname || '',
+            dateRegistered: rawUser.dateRegistered || null,
+            premiumPrefs: rawUser.premiumPrefs || {}
+          }
+        };
+
+        stremioLoginBtnLabel.textContent = 'Revoking session…';
+        try {
+          await postStremio('logout', { type: 'Logout', authKey: tempAuthKey });
+          tempAuthKey = null;
+        } catch (_logoutErr) {
+          // Best-effort revocation; also retried in finally if needed
+        }
+
+        await launchWithInput(combined, false);
+        showToast('Loaded ' + libResp.result.length + ' library items · temporary session revoked.');
+      } catch (err) {
+        var msg = (err && err.message) ? err.message : 'Could not sign in to Stremio.';
+        if (/Failed to fetch|NetworkError|CORS/i.test(msg)) {
+          msg = 'Could not reach api.strem.io directly from this browser. Switch to the Export / Paste JSON tab to export directly from web.stremio.com.';
+        }
+        showLoginError(msg);
+      } finally {
+        if (tempAuthKey) {
+          postStremio('logout', { type: 'Logout', authKey: tempAuthKey }).catch(function () {});
+        }
+        stremioLoginBtn.disabled = false;
+        stremioLoginBtnLabel.textContent = 'Sign In & Unwrap';
+      }
+    });
+
+    // Option 2: Human-Readable, Auditable Stremio Web Export Script
+    var CONSOLE_SNIPPET = [
+      '// Stremio Wrapped — Local Library Exporter',
+      '// Only talks to api.strem.io and downloads a local JSON file (no external servers).',
+      '(async () => {',
+      '  const profile = JSON.parse(localStorage.getItem("profile") || "{}");',
+      '  const authKey = profile?.auth?.key;',
+      '  if (!authKey) return alert("Please sign in to web.stremio.com first.");',
+      '',
+      '  const callStremio = (endpoint, payload) =>',
+      '    fetch("https://api.strem.io/api/" + endpoint, {',
+      '      method: "POST",',
+      '      headers: { "Content-Type": "application/json" },',
+      '      body: JSON.stringify({ authKey, ...payload })',
+      '    }).then((r) => r.json());',
+      '',
+      '  const [lib, addons] = await Promise.all([',
+      '    callStremio("datastoreGet", { collection: "libraryItem", ids: [], all: true }),',
+      '    callStremio("addonCollectionGet", { update: false })',
+      '  ]);',
+      '',
+      '  // Strip addon transportUrls (debrid keys) and email before saving',
+      '  const safeAddons = (addons?.result?.addons || []).map(({ manifest, flags }) => ({ manifest, flags }));',
+      '  const u = profile?.auth?.user || {};',
+      '  const exportData = {',
+      '    library: lib?.result || [],',
+      '    addons: { addons: safeAddons, lastModified: addons?.result?.lastModified },',
+      '    user: { fullname: u.fullname || "", dateRegistered: u.dateRegistered, premiumPrefs: u.premiumPrefs }',
+      '  };',
+      '',
+      '  const a = document.createElement("a");',
+      '  a.href = URL.createObjectURL(new Blob([JSON.stringify(exportData)], { type: "application/json" }));',
+      '  a.download = "stremio-full-history.json";',
+      '  a.click();',
+      '  console.log("Exported " + exportData.library.length + " Stremio library items.");',
+      '})();'
+    ].join('\n');
 
     if (consoleSnippetCode) {
       consoleSnippetCode.textContent = CONSOLE_SNIPPET;
@@ -283,11 +469,11 @@
           var label = copySnippetBtn.querySelector('span');
           if (label) {
             label.textContent = 'Copied';
-            setTimeout(function () { label.textContent = 'Copy Command'; }, 2000);
+            setTimeout(function () { label.textContent = 'Copy Readable Script'; }, 2000);
           }
-          showToast('Command copied — paste it in the web.stremio.com console.');
+          showToast('Readable script copied — paste it in the web.stremio.com console.');
         }).catch(function () {
-          showToast('Could not copy automatically — select the command text manually.');
+          showToast('Could not copy automatically — expand "Inspect every line" to copy manually.');
         });
       }
     });
@@ -296,7 +482,7 @@
       storyCtrl.stop();
       wrappedApp.hidden = true;
       landingView.hidden = false;
-      copySnippetBtn.focus();
+      setImportTab('login');
     });
 
     dismissCorruptBannerBtn.addEventListener('click', function () {

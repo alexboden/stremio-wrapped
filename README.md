@@ -14,10 +14,9 @@ A Spotify Wrapped-style interactive report for Stremio streaming history. Paste 
 ## Quick Start
 Open `index.html` directly in your browser (no build step or dependencies required).
 
-## How to Export Your Full Stremio History
-1. Sign in at `web.stremio.com` and open DevTools Console (`Cmd+Opt+J` on Mac, `Ctrl+Shift+J` on Windows).
-2. Click **Copy Command** on the Stremio Wrapped landing page, paste it into the Console, and press Enter — this downloads `stremio-full-history.json` with your complete Stremio library and strips private keys/emails automatically.
-3. Drag and drop `stremio-full-history.json` into Stremio Wrapped (or paste its contents).
+## How to Load Your Full Stremio History
+1. **Option 1 — Direct Sign in with Stremio (no DevTools):** Enter your Stremio email & password on the landing card. Your browser calls `api.strem.io/api/login` → fetches your full library (`datastoreGet`) & addons (`addonCollectionGet`) → and immediately revokes the temporary session via `api.strem.io/api/logout`.
+2. **Option 2 — Inspectable Export Script (zero password):** Switch to the **Export / Paste JSON** tab, expand **Inspect every line before running** to review the formatted 34-line script, run it on `web.stremio.com` to download `stremio-full-history.json` (with debrid keys & email already stripped), and drop the file onto the card.
 
 ## Tests
 ```bash

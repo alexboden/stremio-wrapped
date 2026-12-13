@@ -454,6 +454,212 @@ button, select, label[for], a {
   box-shadow: 0 0 0 3px rgba(245, 196, 81, 0.22), var(--shadow-lg);
 }
 
+.import-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 5px;
+  padding: 4px;
+  margin-bottom: var(--s-5);
+  border-radius: 12px;
+  background: #0b0b10;
+  border: 1px solid var(--border-subtle);
+}
+
+.import-tab {
+  border: none;
+  background: transparent;
+  padding: 9px 12px;
+  border-radius: 8px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  transition: background 0.16s ease, color 0.16s ease;
+}
+
+.import-tab:hover {
+  color: var(--text-primary);
+}
+
+.import-tab.active {
+  background: var(--bg-card-hover);
+  color: var(--text-primary);
+  box-shadow: var(--specular-top);
+}
+
+/* Direct Login Form */
+.login-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.field-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.field-group label {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.text-input {
+  width: 100%;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-default);
+  background: #0a0a0f;
+  padding: 11px 14px;
+  font-size: 0.9rem;
+  color: var(--text-primary);
+  transition: border-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.text-input:focus {
+  outline: none;
+  border-color: var(--gold);
+  box-shadow: 0 0 0 3px rgba(245, 196, 81, 0.14);
+}
+
+.text-input::placeholder {
+  color: var(--text-muted);
+}
+
+.password-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.password-wrap .text-input {
+  padding-right: 42px;
+}
+
+.password-toggle {
+  position: absolute;
+  right: 8px;
+  width: 30px;
+  height: 30px;
+  border: none;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--text-muted);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: color 0.16s ease, background 0.16s ease;
+}
+
+.password-toggle:hover {
+  color: var(--text-primary);
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.trust-checklist {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  background: rgba(52, 211, 153, 0.06);
+  border: 1px solid rgba(52, 211, 153, 0.22);
+  font-size: 0.76rem;
+  color: #a7f3d0;
+}
+
+.trust-checklist span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.trust-checklist code {
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  color: #ecfdf5;
+}
+
+.alt-hint {
+  margin: var(--s-4) 0 0;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  text-align: center;
+  line-height: 1.5;
+}
+
+.inline-link-btn {
+  border: none;
+  background: none;
+  padding: 0;
+  color: var(--gold);
+  font-size: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.inline-link-btn:hover {
+  color: #f8d06b;
+}
+
+/* Readable Code Inspection Drawer */
+.snippet-actions-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-2);
+}
+
+.snippet-meta {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--text-muted);
+}
+
+.snippet-meta code {
+  color: var(--text-secondary);
+}
+
+.code-inspect-details {
+  margin-top: 10px;
+  border-radius: var(--radius-sm);
+  background: #0a0a0f;
+  border: 1px solid var(--border-subtle);
+  overflow: hidden;
+}
+
+.code-inspect-details summary {
+  padding: 9px 12px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  cursor: pointer;
+  user-select: none;
+}
+
+.code-inspect-details summary:hover {
+  color: var(--text-primary);
+}
+
+.code-preview {
+  margin: 0;
+  padding: 12px;
+  border-top: 1px solid var(--border-subtle);
+  max-height: 220px;
+  overflow: auto;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  line-height: 1.55;
+  color: #e4c678;
+  white-space: pre;
+}
+
 .quick-export-box {
   padding: var(--s-4);
   border-radius: var(--radius-md);
