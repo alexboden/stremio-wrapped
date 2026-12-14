@@ -417,7 +417,7 @@
           postStremio('logout', { type: 'Logout', authKey: tempAuthKey }).catch(function () {});
         }
         stremioLoginBtn.disabled = false;
-        stremioLoginBtnLabel.textContent = 'Sign In & Unwrap';
+        stremioLoginBtnLabel.textContent = 'Unwrap';
       }
     });
 
@@ -469,9 +469,9 @@
           var label = copySnippetBtn.querySelector('span');
           if (label) {
             label.textContent = 'Copied';
-            setTimeout(function () { label.textContent = 'Copy Readable Script'; }, 2000);
+            setTimeout(function () { label.textContent = 'Copy script'; }, 2000);
           }
-          showToast('Readable script copied — paste it in the web.stremio.com console.');
+          showToast('Script copied.');
         }).catch(function () {
           showToast('Could not copy automatically — expand "Inspect every line" to copy manually.');
         });

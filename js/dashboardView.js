@@ -226,28 +226,26 @@
       var cIcon = Icons ? Icons.chronoIconName(stats.chronotype.key) : 'clock';
 
       var filters = [
-        { key: 'watched', label: 'All Watched (' + stats.watchedCount + ')' },
+        { key: 'watched', label: 'All (' + stats.watchedCount + ')' },
         { key: 'movie', label: 'Movies (' + stats.moviesCount + ')' },
         { key: 'series', label: 'Series (' + stats.seriesCount + ')' },
-        { key: 'completed', label: 'Completed (' + stats.completedCount + ')' },
-        { key: 'inprogress', label: 'In Progress (' + stats.inProgressCount + ')' },
-        { key: 'watchlist', label: 'Watchlist (' + stats.watchlistUnwatchedCount + ')' }
+        { key: 'completed', label: 'Done (' + stats.completedCount + ')' },
+        { key: 'inprogress', label: 'Watching (' + stats.inProgressCount + ')' },
+        { key: 'watchlist', label: 'Saved (' + stats.watchlistUnwatchedCount + ')' }
       ];
 
       containerEl.innerHTML =
         '<section class="bento-hero-grid">' +
           '<div class="dash-hero">' +
             '<div>' +
-              '<div class="eyebrow-tag" style="margin-bottom:8px;">STREMIO WRAPPED · ' + esc(stats.periodLabel.toUpperCase()) + '</div>' +
+              '<div class="eyebrow-tag" style="margin-bottom:8px;">' + esc(stats.periodLabel.toUpperCase()) + '</div>' +
               '<h1>' + esc(stats.persona.title) + '</h1>' +
-              '<p>' + esc(stats.persona.tagline) +
-                (stats.duplicatesRemoved > 0 ? ' · Cleaned ' + stats.duplicatesRemoved + ' duplicate export records.' : '') +
-              '</p>' +
+              '<p>' + esc(stats.persona.tagline) + '</p>' +
             '</div>' +
             '<div class="dash-hero-actions">' +
-              '<button type="button" class="btn btn-primary" data-dash-action="replay-story">' + ic('play', 14) + ' Replay Story</button>' +
-              '<button type="button" class="btn btn-secondary" data-dash-action="download-png">' + ic('download', 14) + ' Download PNG</button>' +
-              '<button type="button" class="btn btn-secondary" data-dash-action="copy-text">' + ic('copy', 14) + ' Copy Summary</button>' +
+              '<button type="button" class="btn btn-primary" data-dash-action="replay-story">' + ic('play', 14) + ' Story</button>' +
+              '<button type="button" class="btn btn-secondary" data-dash-action="download-png">' + ic('download', 14) + ' PNG</button>' +
+              '<button type="button" class="btn btn-secondary" data-dash-action="copy-text">' + ic('copy', 14) + ' Copy</button>' +
             '</div>' +
           '</div>' +
           spotlightHtml +

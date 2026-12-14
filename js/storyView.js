@@ -79,21 +79,16 @@
       label: 'STREMIO WRAPPED ' + period.toUpperCase(),
       orbColors: ['#6c5ce7', '#f5c451', '#2dd4bf'],
       render: function () {
-        var since = stats.user.dateRegistered ? ('Member since ' + formatDateMonthYear(stats.user.dateRegistered)) : '';
-        var dedupNote = stats.duplicatesRemoved > 0
-          ? ('Cleaned ' + stats.duplicatesRemoved + ' duplicate export ' + (stats.duplicatesRemoved === 1 ? 'entry' : 'entries'))
-          : '';
+        var since = stats.user.dateRegistered ? ('Since ' + formatDateMonthYear(stats.user.dateRegistered)) : '';
         return (
           '<div class="slide-center-stack">' +
-            '<div class="cover-year-badge anim-in">' + ic('film', 14) + ' ' + escapeHtml(period) + ' WRAPPED</div>' +
-            '<h1 class="cover-title anim-in delay-1">Your year in cinema, decoded.</h1>' +
-            '<p class="slide-sub anim-in delay-2">Watch timers, episode bitfields, and streaming rhythms compiled into one personal reel.</p>' +
-            '<div class="cover-meta-card anim-in delay-3">' +
+            '<div class="cover-year-badge anim-in">' + ic('film', 14) + ' ' + escapeHtml(period) + '</div>' +
+            '<h1 class="cover-title anim-in delay-1">Your year, unwrapped.</h1>' +
+            '<div class="cover-meta-card anim-in delay-2">' +
               '<strong>' + escapeHtml(stats.user.displayName) + '</strong>' +
-              '<span>' + stats.watchedCount.toLocaleString() + ' watched ' + (stats.watchedCount === 1 ? 'title' : 'titles') +
+              '<span>' + stats.watchedCount.toLocaleString() + ' ' + (stats.watchedCount === 1 ? 'title' : 'titles') +
                 (since ? ' · ' + escapeHtml(since) : '') +
               '</span>' +
-              (dedupNote ? '<span style="color:var(--gold);font-size:0.75rem;display:inline-flex;align-items:center;gap:5px;">' + ic('check', 13) + ' ' + escapeHtml(dedupNote) + '</span>' : '') +
             '</div>' +
           '</div>'
         );
@@ -103,16 +98,15 @@
     if (stats.watchedCount === 0) {
       slides.push({
         id: 'empty',
-        chapter: 'Overview',
+        chapter: 'Empty',
         theme: 'time',
-        label: 'QUIET SEASON',
+        label: 'NO ACTIVITY',
         orbColors: ['#6c5ce7', '#38bdf8', '#f5c451'],
         render: function () {
           return (
             '<div class="slide-center-stack">' +
-              '<div class="slide-kicker anim-in">NO WATCH ACTIVITY FOUND</div>' +
-              '<h2 class="slide-headline anim-in delay-1">Nothing streamed in ' + escapeHtml(period) + ' yet.</h2>' +
-              '<p class="slide-sub anim-in delay-2">Try switching the year selector above to <strong>All Time</strong>, or browse your saved watchlist in Full Report mode.</p>' +
+              '<h2 class="slide-headline anim-in">Nothing in ' + escapeHtml(period) + '.</h2>' +
+              '<p class="slide-sub anim-in delay-1">Try switching the year above to <strong>All Time</strong>.</p>' +
             '</div>'
           );
         }
@@ -125,14 +119,14 @@
       id: 'time',
       chapter: 'Time',
       theme: 'time',
-      label: 'TOTAL SCREEN TIME',
+      label: 'WATCH TIME',
       orbColors: ['#f5c451', '#6c5ce7', '#38bdf8'],
       render: function () {
         var useMinutes = stats.totalMinutes < 120;
         var primaryNum = useMinutes ? stats.totalMinutes : Math.round(stats.totalHours * 10) / 10;
         var primaryUnit = useMinutes
-          ? (stats.totalMinutes === 1 ? 'minute watched' : 'minutes watched')
-          : (primaryNum === 1 ? 'hour watched' : 'hours watched');
+          ? (stats.totalMinutes === 1 ? 'minute' : 'minutes')
+          : (primaryNum === 1 ? 'hour' : 'hours');
 
         var daysVal = stats.totalDays >= 1 ? stats.totalDays.toFixed(1) + ' days' : stats.totalMinutes.toLocaleString() + ' mins';
         var fact = stats.funEquivalents[0] || '';
@@ -140,18 +134,17 @@
         return (
           '<div class="slide-center-stack">' +
             '<div class="slide-kicker anim-in">' + ic('clock', 13) + ' SCREEN TIME</div>' +
-            '<h2 class="slide-headline anim-in delay-1">You pressed play and stayed locked in.</h2>' +
-            '<div class="mega-number anim-in delay-2" data-count-to="' + primaryNum + '" data-decimals="' + (useMinutes ? 0 : (primaryNum >= 100 ? 0 : 1)) + '">' +
+            '<div class="mega-number anim-in delay-1" data-count-to="' + primaryNum + '" data-decimals="' + (useMinutes ? 0 : (primaryNum >= 100 ? 0 : 1)) + '">' +
               (useMinutes ? stats.totalMinutes.toLocaleString() : primaryNum.toLocaleString()) +
             '</div>' +
-            '<div class="mega-unit anim-in delay-2">' + escapeHtml(primaryUnit) + '</div>' +
-            '<div class="stat-pill-row anim-in delay-3">' +
+            '<div class="mega-unit anim-in delay-1">' + escapeHtml(primaryUnit) + '</div>' +
+            '<div class="stat-pill-row anim-in delay-2">' +
               (stats.isRealDebrid && stats.totalBytesStreamed > 0
-                ? '<div class="mini-stat-box"><span class="val">' + escapeHtml(stats.totalDataFormatted) + '</span><span class="lbl">Data Streamed</span></div>'
-                : '<div class="mini-stat-box"><span class="val">' + escapeHtml(daysVal) + '</span><span class="lbl">Total Runtime</span></div>') +
-              '<div class="mini-stat-box"><span class="val">' + stats.watchedCount.toLocaleString() + '</span><span class="lbl">' + (stats.watchedCount === 1 ? 'Title Streamed' : 'Titles Streamed') + '</span></div>' +
+                ? '<div class="mini-stat-box"><span class="val">' + escapeHtml(stats.totalDataFormatted) + '</span><span class="lbl">Streamed</span></div>'
+                : '<div class="mini-stat-box"><span class="val">' + escapeHtml(daysVal) + '</span><span class="lbl">Total time</span></div>') +
+              '<div class="mini-stat-box"><span class="val">' + stats.watchedCount.toLocaleString() + '</span><span class="lbl">' + (stats.watchedCount === 1 ? 'Title' : 'Titles') + '</span></div>' +
             '</div>' +
-            (fact ? '<div class="fun-fact-box anim-in delay-4">' + ic('sparkles', 16) + '<span>' + escapeHtml(fact) + '</span></div>' : '') +
+            (fact ? '<div class="fun-fact-box anim-in delay-3">' + ic('sparkles', 15) + '<span>' + escapeHtml(fact) + '</span></div>' : '') +
           '</div>'
         );
       }
@@ -162,7 +155,7 @@
       id: 'split',
       chapter: 'Split',
       theme: 'split',
-      label: 'MOVIES VS. SERIES',
+      label: 'MOVIES & SERIES',
       orbColors: ['#f25f5c', '#38bdf8', '#6c5ce7'],
       render: function () {
         var mPct = Math.round(stats.movieShare * 100);
@@ -170,13 +163,11 @@
         if (stats.moviesCount === 0 && stats.seriesCount === 0) {
           mPct = 0; sPct = 0;
         }
-        var verdict = mPct >= 65
-          ? 'Big-screen energy all year long.'
-          : (sPct >= 65 ? 'You came for the long-form arcs.' : 'A balanced cinema & series diet.');
+        var verdict = mPct >= 65 ? 'Mostly movies.' : (sPct >= 65 ? 'Mostly series.' : 'Best of both.');
 
         return (
           '<div class="slide-center-stack">' +
-            '<div class="slide-kicker anim-in" style="color:var(--sky);">' + ic('sliders', 13) + ' FORMAT SPLIT</div>' +
+            '<div class="slide-kicker anim-in" style="color:var(--sky);">' + ic('sliders', 13) + ' FORMAT</div>' +
             '<h2 class="slide-headline anim-in delay-1">' + escapeHtml(verdict) + '</h2>' +
             '<div class="split-bar-track anim-in delay-2">' +
               '<div class="split-bar-movies" style="width:' + Math.max(mPct, stats.moviesCount ? 4 : 0) + '%"></div>' +
@@ -186,18 +177,18 @@
               '<div class="split-card movies">' +
                 '<div class="pct">' + mPct + '%</div>' +
                 '<div class="kind">' + ic('film', 14) + ' Movies</div>' +
-                '<div class="meta">' + stats.moviesCount + ' watched · ' + fmt(stats.movieWatchMs) + '</div>' +
+                '<div class="meta">' + stats.moviesCount + ' · ' + fmt(stats.movieWatchMs) + '</div>' +
               '</div>' +
               '<div class="split-card series">' +
                 '<div class="pct">' + sPct + '%</div>' +
                 '<div class="kind">' + ic('tv', 14) + ' Series</div>' +
-                '<div class="meta">' + stats.seriesCount + ' watched · ' + fmt(stats.seriesWatchMs) + '</div>' +
+                '<div class="meta">' + stats.seriesCount + ' · ' + fmt(stats.seriesWatchMs) + '</div>' +
               '</div>' +
             '</div>' +
             (stats.totalEpisodesWatched > 0
               ? '<div class="episode-callout anim-in delay-4">' +
-                  '<div><span>Decoded from Stremio watched bitfields</span></div>' +
-                  '<strong>' + stats.totalEpisodesWatched.toLocaleString() + ' ' + (stats.totalEpisodesWatched === 1 ? 'EP' : 'EPS') + '</strong>' +
+                  '<div><span>Episodes watched</span></div>' +
+                  '<strong>' + stats.totalEpisodesWatched.toLocaleString() + '</strong>' +
                 '</div>'
               : '') +
           '</div>'
@@ -211,19 +202,17 @@
         id: 'top1',
         chapter: '#1',
         theme: 'top1',
-        label: 'YOUR #1 OBSESSION',
+        label: 'TOP TITLE',
         orbColors: ['#f5c451', '#6c5ce7', '#f25f5c'],
         posterBackdrop: stats.topTitle.posterHD || stats.topTitle.poster || '',
         render: function () {
           var t = stats.topTitle;
           var pctOfTotal = stats.totalWatchMs > 0 ? Math.round((t.watchMs / stats.totalWatchMs) * 100) : 100;
-          var subline = stats.watchedCount === 1
-            ? 'Your standout stream of ' + period + '.'
-            : ('Claimed ' + pctOfTotal + '% of your total watch time.');
+          var subline = stats.watchedCount === 1 ? period : (pctOfTotal + '% of your watch time');
 
           return (
             '<div class="slide-center-stack" style="text-align:center;">' +
-              '<div class="slide-kicker anim-in" style="margin:0 auto 10px;">' + ic('award', 13) + ' #1 MOST WATCHED</div>' +
+              '<div class="slide-kicker anim-in" style="margin:0 auto 10px;">' + ic('award', 13) + ' #1 TITLE</div>' +
               '<div class="top1-poster-wrap anim-in delay-1">' +
                 renderPosterHtml(t) +
                 '<span class="top1-crown">#1</span>' +
@@ -233,10 +222,10 @@
               '<div class="top1-stats-strip anim-in delay-4">' +
                 '<span class="stat-tag">' + ic('clock', 13) + ' ' + escapeHtml(fmt(t.watchMs)) + '</span>' +
                 (t.type === 'series' && t.episodesWatched > 0
-                  ? '<span class="stat-tag">' + ic('tv', 13) + ' ' + t.episodesWatched + ' ' + (t.episodesWatched === 1 ? 'episode' : 'episodes') + '</span>'
+                  ? '<span class="stat-tag">' + ic('tv', 13) + ' ' + t.episodesWatched + ' ' + (t.episodesWatched === 1 ? 'ep' : 'eps') + '</span>'
                   : '') +
                 (t.type === 'movie' && t.timesWatched > 1
-                  ? '<span class="stat-tag">' + ic('repeat', 13) + ' ' + t.timesWatched + '× watched</span>'
+                  ? '<span class="stat-tag">' + ic('repeat', 13) + ' ' + t.timesWatched + '×</span>'
                   : '') +
                 (t.releaseYear ? '<span class="stat-tag">' + ic('calendar', 13) + ' ' + t.releaseYear + '</span>' : '') +
               '</div>' +
@@ -566,10 +555,10 @@
               '<div class="receipt-top-list">' + topRows + '</div>' +
             '</div>' +
             '<div class="summary-actions anim-in delay-3">' +
-              '<button type="button" class="btn btn-primary" data-story-action="download-png">' + ic('download', 15) + ' Download 1080×1920 Poster</button>' +
+              '<button type="button" class="btn btn-primary" data-story-action="download-png">' + ic('download', 15) + ' Download PNG</button>' +
               '<div class="summary-actions-row">' +
-                '<button type="button" class="btn btn-secondary" data-story-action="copy-text" style="padding:10px 12px;font-size:0.82rem;">' + ic('copy', 14) + ' Copy Text</button>' +
-                '<button type="button" class="btn btn-secondary" data-story-action="open-dashboard" style="padding:10px 12px;font-size:0.82rem;">' + ic('layout', 14) + ' Full Report</button>' +
+                '<button type="button" class="btn btn-secondary" data-story-action="copy-text" style="padding:10px 12px;font-size:0.82rem;">' + ic('copy', 14) + ' Copy</button>' +
+                '<button type="button" class="btn btn-secondary" data-story-action="open-dashboard" style="padding:10px 12px;font-size:0.82rem;">' + ic('layout', 14) + ' Report</button>' +
               '</div>' +
             '</div>' +
           '</div>'
